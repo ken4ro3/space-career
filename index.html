@@ -181,10 +181,10 @@ footer{border-top:1px solid var(--line)}
 
   <div id="s4" class="hide">
    <h2>4. 結果の受け取り</h2>
-   <p class="mute">結果は画面に表示し、同じ内容を学習ロードマップ付きのPDFにしてメールでお送りします。</p>
+   <p class="mute">結果はこの画面に表示します。メールアドレスを入力いただいた方には、同じ内容を学習ロードマップ付きのPDFにしてメールでもお送りします。</p>
    <label class="f" for="nm">氏名<span class="req">必須</span></label>
    <input type="text" id="nm" autocomplete="name">
-   <label class="f" for="em">メールアドレス<span class="req">必須</span></label>
+   <label class="f" for="em">メールアドレス<span class="req" style="color:var(--mute)">任意</span></label>
    <input type="text" id="em" autocomplete="email" inputmode="email">
    <div class="hp" aria-hidden="true"><label for="website">website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
    <label class="chk top"><input type="checkbox" id="agree"><span><a id="ppLink" href="#" target="_blank" rel="noopener" style="color:var(--sup)">プライバシーポリシー</a>を確認し、診断サービスの提供に必要な個人情報の取り扱いに同意します。</span></label>
@@ -258,7 +258,7 @@ footer{border-top:1px solid var(--line)}
 
   <div class="card" style="margin-top:20px;background:var(--accsoft)">
    <h3>個別に相談したい方へ</h3>
-   <p class="small" style="margin:0">お送りした結果のメールにそのまま返信いただければ、運営者が個別に相談に乗ります。<a href="https://www.linkedin.com/in/ken4ro3" target="_blank" rel="noopener" style="color:var(--sup)">LinkedIn</a>からのご連絡も歓迎です。</p>
+   <p class="small" style="margin:0">結果のメールを受け取った方は、そのメールにそのまま返信いただければ、運営者が個別に相談に乗ります。<a href="https://www.linkedin.com/in/ken4ro3" target="_blank" rel="noopener" style="color:var(--sup)">LinkedIn</a>からのご連絡も歓迎です。</p>
   </div>
  </div>
 </section>
@@ -424,7 +424,7 @@ $("ints").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)r
 function updProg(){$("prog").textContent=S.step===1?`${S.ans.filter(v=>v!==null).length} / ${QS.length} 回答`:""}
 function show(step){S.step=step;$("err").textContent="";["s1","s2","s3","s4"].forEach((id,i)=>$(id).classList.toggle("hide",i!==step));
   [...$("steps").children].forEach((s,i)=>s.classList.toggle("on",i<=step));
-  $("next").textContent=step===3?"診断結果をメールで受け取る":"次へ";updProg();toTop()}
+  $("next").textContent=step===3?"診断結果を受け取る":"次へ";updProg();toTop()}
 function toTop(){
   $("hero").classList.add("hide");
   window.scrollTo({top:$("quiz").getBoundingClientRect().top+window.scrollY,behavior:"auto"});
@@ -449,7 +449,7 @@ function validate(){
   if(S.step===1){const m=S.ans.findIndex(v=>v===null);if(m>=0){$("qs").children[m].scrollIntoView({behavior:"smooth",block:"center"});return`未回答があります（${m+1}問目）。`}}
   if(S.step===3){
     if(!$("nm").value.trim())return"氏名を入力してください。";
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("em").value.trim()))return"メールアドレスの形式を確認してください。";
+    const em=$("em").value.trim();if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return"メールアドレスの形式を確認してください。";
     if(!$("agree").checked)return"プライバシーポリシーへの同意が必要です。";
   }
   return"";
@@ -614,11 +614,12 @@ async function finish(){
   diagnose();renderResult();
   const box=$("sent");
   if(!CONFIG.GAS_URL){box.innerHTML=`<div class="warn">デモ版のため、メール送信は行わず、結果はこの画面でのみ表示しています。入力内容は保存していません。</div>`;return}
-  box.innerHTML=`<div class="ok"><span class="spin"></span>結果のPDFをメールで送信しています…</div>`;
+  const em=$("em").value.trim();
+  box.innerHTML=em?`<div class="ok"><span class="spin"></span>結果のPDFをメールで送信しています…</div>`:"";
   try{
     await fetch(CONFIG.GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload())});
-    box.innerHTML=`<div class="ok">${esc($("em").value.trim())} 宛てに、結果のPDFを送信しました。数分たっても届かない場合は、迷惑メールフォルダを確認してください。</div>`;
-  }catch(e){box.innerHTML=`<div class="warn">メールの送信に失敗しました。結果はこの画面でご確認ください。</div>`}
+    box.innerHTML=em?`<div class="ok">${esc(em)} 宛てに、結果のPDFを送信しました。数分たっても届かない場合は、迷惑メールフォルダを確認してください。</div>`:`<div class="ok">診断結果はこの画面でご覧ください。学習ロードマップ付きのPDFをメールで受け取りたい場合は、もう一度診断してメールアドレスを入力してください。</div>`;
+  }catch(e){box.innerHTML=em?`<div class="warn">メールの送信に失敗しました。結果はこの画面でご確認ください。</div>`:""}
 }
 
 /* ===== Gemini（求人を探す） ===== */

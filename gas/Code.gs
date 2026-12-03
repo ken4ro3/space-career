@@ -57,13 +57,14 @@ function doPost(e) {
     if (d.website) return out_('ok');                                   // ボット対策（隠し項目に入力があれば破棄）
     const email = String(d.email || '').trim();
     const name = String(d.name || '').trim().slice(0, 60);
-    if (!d.consent || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !d.result) return out_('invalid');
+    if (!d.consent || !name || !d.result) return out_('invalid');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return out_('invalid');   // メールアドレスは任意
     if (d.minor && !d.guardian) return out_('invalid');
     if (d.minor) d.optThird = false;                                    // 18歳未満は第三者提供の対象外
 
     const cache = CacheService.getScriptCache();
-    const ck = 'em_' + Utilities.base64EncodeWebSafe(email.toLowerCase());
-    if (cache.get(ck)) return out_('too_soon');
+    const ck = email ? 'em_' + Utilities.base64EncodeWebSafe(email.toLowerCase()) : '';
+    if (ck && cache.get(ck)) return out_('too_soon');
     const props = PropertiesService.getScriptProperties();
     const dk = 'cnt_' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
     const n = Number(props.getProperty(dk) || 0);
@@ -75,6 +76,7 @@ function doPost(e) {
     const now = new Date();
     try { record_(d, id, now, name, email); props.setProperty(dk, String(n + 1)); }
     finally { lock.releaseLock(); }
+    if (!email) return out_('ok');                                      // メールアドレスがなければ記録のみ
     cache.put(ck, '1', CONFIG.PER_EMAIL_MINUTES * 60);
 
     const pdf = Utilities.newBlob(pdfHtml_(d, name, now), MimeType.HTML, 'result.html')
