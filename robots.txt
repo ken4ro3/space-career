@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://space.kenshirosatoh.jp/sitemap.xml
