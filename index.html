@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宇宙職業診断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Inter+Tight:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 落ち着いた管制室のトーン。業界外の人を励ますが、数字は正直に。
+   IDEA: 打上げ前の「フライトチェックリスト」と軌道図。診断＝自分の軌道投入計画。
+   PICTURE: 5つの軌道（大分類）を持つ惑星図。結果では各軌道に適応度の弧が描かれる。
+   COLOUR and TYPE: 夜空インク＋再突入の熱を思わせるオレンジ一点、補助に大気の青。Zen Kaku Gothic New＋Inter Tight（数字）。
+   LAYOUT: 1カラムのチェックリスト。結果は軌道図→大分類→中分類→小分類→求人。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0f1c);--ink:light-dark(#0e1424,#eef1f7);--mute:light-dark(#5a6378,#9aa4ba);
+--line:light-dark(#dfe3ec,#232c42);--panel:light-dark(#f2f5fa,#111a2e);--acc:#ff5b2e;--sup:light-dark(#2f63d6,#7ea6ff);
+--accsoft:light-dark(#fff0ea,#2a1710)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Inter Tight","Zen Kaku Gothic New",sans-serif;font-variant-numeric:tabular-nums}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 14px;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.2;margin:0 0 10px;font-weight:900;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px}.mute{color:var(--mute)}.small{font-size:13px}
+.hero{background:light-dark(#0a0f1c,#060a14);color:#eef1f7;padding-bottom:0}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero p{color:#b9c2d6;font-size:17px}
+.orbit{aspect-ratio:1/1;width:100%;max-width:470px;margin-inline:auto;display:block}
+.btn{appearance:none;border:0;border-radius:999px;padding:13px 24px;min-height:46px;font:700 16px/1 inherit;font-family:inherit;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn.sm{padding:9px 16px;min-height:40px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.seg button:focus-visible,.chip:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:default}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 26px;font-size:14px;color:#9aa4ba}
+.facts b{color:#fff;font-size:22px;margin-right:4px}
+.steps{display:flex;gap:6px;margin:0 0 22px}
+.steps span{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps span.on{background:var(--acc)}
+.card{background:var(--panel);border-radius:14px;padding:20px}
+label.f{display:block;font-weight:700;margin:16px 0 6px}
+select,input[type=text],input[type=password],textarea{width:100%;font:16px inherit;font-family:inherit;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.q .t{font-weight:500}.q .t small{display:block;color:var(--mute);font-size:13px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink);width:44px;height:44px;font:700 15px "Inter Tight",sans-serif;cursor:pointer;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}.seg button.on{background:var(--acc);color:#fff}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:44px;font:500 15px inherit;font-family:inherit;cursor:pointer;text-align:left}
+.chip.on{border-color:var(--acc);background:var(--accsoft)}
+.chip b{display:block}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+.hide{display:none!important}
+.res-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.big{font-size:clamp(56px,10vw,96px);font-weight:800;line-height:1;color:var(--acc)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--sup);border-radius:6px;transition:width .8s}
+.bar.top .tr i{background:var(--acc)}
+.bar .v{text-align:right;font-weight:700;white-space:nowrap}
+.mids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.mid{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+.mid .h{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.mid .cat{font-size:12px;color:var(--mute)}
+.roles{display:grid;gap:12px}
+.role{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:14px;align-items:start;border-top:1px solid var(--line);padding-top:14px}
+.role .rk{font-size:30px;font-weight:800;line-height:1;color:var(--mute)}
+.role:first-child .rk,.role:nth-child(2) .rk,.role:nth-child(3) .rk{color:var(--acc)}
+.role .pct{font-size:24px;font-weight:800;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:3px 4px 0 0;color:var(--mute)}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.job{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.job a{color:var(--sup);font-weight:700;word-break:break-all}
+.job .co{font-weight:900;font-size:17px}
+.warn{background:var(--accsoft);border-left:4px solid var(--acc);padding:12px 14px;border-radius:8px;font-size:14px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;max-height:260px;overflow:auto}
+.srcs a{display:block;font-size:13px;color:var(--sup);overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:700px){.hero .grid,.res-top,.cols2{grid-template-columns:minmax(0,1fr)}.orbit{max-width:340px}.q{grid-template-columns:minmax(0,1fr)}
+.bar{grid-template-columns:minmax(0,1fr) 3.2em}.bar .tr{grid-column:1/-1;grid-row:2}.role{grid-template-columns:2.4em minmax(0,1fr)}.role .pct{grid-column:2}}
+@media(prefers-reduced-motion:reduce){.bar .tr i,.spin{transition:none;animation:none!important}}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.entry{border:1.5px solid var(--line);border-radius:12px;padding:4px 16px 16px;margin-top:14px}
+.entry legend{font-weight:900;padding:0 6px}
+.entry .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.req{color:var(--acc);font-size:12px;margin-left:6px}
+.modes{display:flex;gap:12px;flex-wrap:wrap}
+.modes .btn{min-width:180px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.tier{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-top:6px}
+.t3{background:var(--acc);color:#fff}.t2{background:var(--sup);color:#fff}.t1{border:1px solid var(--line);color:var(--mute)}
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 4px;font-size:12px}
+.scale div{border-top:4px solid var(--line);padding-top:4px;color:var(--mute)}.scale b{display:block;color:var(--ink);font-size:13px}
+.scale .s3{border-color:var(--acc)}.scale .s2{border-color:var(--sup)}
+@media(max-width:700px){.entry .g2{grid-template-columns:minmax(0,1fr)}.scale{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.comp{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.comp .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.comp .nm{font-weight:900;font-size:17px}.comp .sc{font-size:13px;color:var(--mute);white-space:nowrap}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:12px}
+.pri{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--accsoft);color:var(--acc);border:1px solid var(--acc)}
+.why{font-size:12.5px;color:var(--mute);margin-top:6px}
+.rm{width:100%;border-collapse:collapse;font-size:14px}.rm td,.rm th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}.rm th{font-size:13px;color:var(--mute);font-weight:500}
+.chk.top{align-items:flex-start}.chk.top input{margin-top:4px;flex:none}.radios{display:flex;gap:20px}.opt{margin-top:20px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}.opt h3{margin:0 0 4px;font-size:16px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ok{background:light-dark(#eaf6ee,#10261a);border-left:4px solid #2e9b57;padding:12px 14px;border-radius:8px;font-size:14px}
+@media(max-width:600px){.rm thead{display:none}.rm tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.rm td{display:block;border:0;padding:2px 0}}
+#quiz h2:focus{outline:none}
+.prof{font-size:14px;white-space:pre-line}
+</style>
+</head>
+<body>
+
+<div id="demo" class="hide" style="background:#ff5b2e;color:#fff;text-align:center;font-size:14px;padding:8px 12px">デモ版です。入力内容はどこにも送信・保存されず、結果はこの画面にだけ表示されます。</div>
+<header class="band hero" id="hero">
+ <div class="wrap grid">
+  <div>
+   <h1>あなたのキャリアは、どの軌道に乗れるか。</h1>
+   <p>内閣府「宇宙スキル標準」（令和8年2月）のロール例をもとに、経験・学び・志向から宇宙職種への適応度を診断します。所要 約5〜7分。</p>
+   <div class="facts num"><span><b>5</b>大分類</span><span><b>15</b>系統</span><span><b>59</b>職種</span><span><b id="compCount">—</b>社</span></div>
+   <div class="modes">
+    <button class="btn" data-mode="pro" disabled>社会人の方</button>
+    <button class="btn ghost" data-mode="stu" disabled>学生の方</button>
+   </div>
+   <p class="small" id="loadMsg" style="margin-top:12px">データを読み込んでいます…</p>
+  </div>
+  <svg class="orbit" id="orbit" viewBox="0 0 400 400" role="img" aria-label="5つの職種大分類を表す軌道図"></svg>
+ </div>
+</header>
+
+<main>
+<section class="band hide" id="quiz">
+ <div class="wrap" style="max-width:760px">
+  <div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
+
+  <div id="s1">
+   <div id="proForm">
+    <h2>1. これまでの職歴</h2>
+    <p class="mute">新しい順に最大3つ。1つ目は必須です。業界と職種が一致する経験ほど、適応度が高く出ます。</p>
+    <div id="careers"></div>
+   </div>
+   <div id="stuForm" class="hide">
+    <h2>1. いまの学びと活動</h2>
+    <div class="cols2">
+     <div><label class="f" for="grade">学年<span class="req">必須</span></label><select id="grade"></select></div>
+     <div><label class="f" for="major">専攻分野<span class="req">必須</span></label><select id="major"></select></div>
+    </div>
+    <label class="f" for="theme">研究テーマ・ゼミ（任意）</label>
+    <input type="text" id="theme" placeholder="例：CFRP積層板の熱変形解析">
+    <p class="mute small" style="margin-top:18px">インターン、研究、学生プロジェクト（衛星・ロケット団体など）、アルバイトの経験があれば最大3つ（任意）。</p>
+    <div id="acts"></div>
+   </div>
+  </div>
+
+  <div id="s2" class="hide">
+   <h2>2. 経験とスキル</h2>
+   <p class="mute" id="s2lead"></p>
+   <div class="legend"><span id="lg0"></span><span id="lg4"></span></div>
+   <div id="qs"></div>
+  </div>
+
+  <div id="s3" class="hide">
+   <h2>3. 宇宙でやってみたいこと</h2>
+   <p class="mute">ひかれるものを選んでください（複数可）。</p>
+   <div class="chips" id="ints"></div>
+   <div class="cols2">
+    <div><label class="f" for="loc">希望勤務地</label><select id="loc"></select></div>
+    <div><label class="f" for="size">希望する企業規模</label><select id="size"><option value="">こだわらない</option><option value="startup">スタートアップ</option><option value="large">大手・中堅企業</option></select></div>
+   </div>
+   <label class="f" for="career" id="careerLbl"></label>
+   <textarea id="career"></textarea>
+  </div>
+
+  <div id="s4" class="hide">
+   <h2>4. 結果の受け取り</h2>
+   <p class="mute">結果は画面に表示し、同じ内容を学習ロードマップ付きのPDFにしてメールでお送りします。</p>
+   <label class="f" for="nm">氏名<span class="req">必須</span></label>
+   <input type="text" id="nm" autocomplete="name">
+   <label class="f" for="em">メールアドレス<span class="req">必須</span></label>
+   <input type="text" id="em" autocomplete="email" inputmode="email">
+   <div class="hp" aria-hidden="true"><label for="website">website</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+   <label class="chk top"><input type="checkbox" id="agree"><span><a id="ppLink" href="#" target="_blank" rel="noopener" style="color:var(--sup)">プライバシーポリシー</a>を確認し、診断サービスの提供に必要な個人情報の取り扱いに同意します。</span></label>
+   <p class="small mute">18歳未満の方は、保護者の同意を得てからお申し込みください。</p>
+  </div>
+
+  <p class="small" id="err" style="color:var(--acc);min-height:1.4em;margin:12px 0 0"></p>
+  <div class="nav">
+   <button class="btn ghost" id="back">戻る</button>
+   <span class="mute small num" id="prog"></span>
+   <button class="btn" id="next">次へ</button>
+  </div>
+ </div>
+</section>
+
+<section class="band hide" id="result">
+ <div class="wrap">
+  <div id="sent" style="margin-bottom:24px"></div>
+  <div class="res-top">
+   <div>
+    <p class="mute" style="margin:0">いちばん近い職種</p>
+    <h2 id="topRole" style="font-size:clamp(28px,4vw,42px)"></h2>
+    <div class="big num" id="topPct"></div>
+    <div id="topTier"></div>
+    <p class="mute small" id="topPath" style="margin-top:8px"></p>
+    <p id="topDesc"></p>
+    <p class="small" id="cheer" style="background:var(--panel);border-radius:10px;padding:12px 14px"></p>
+    <div class="row"><button class="btn" id="jumpComp">あなたに合う企業を見る</button><button class="btn ghost sm" id="retry">やり直す</button></div>
+   </div>
+   <svg class="orbit" id="orbit2" viewBox="0 0 400 400" role="img" aria-label="大分類ごとの適応度を示す軌道図"></svg>
+  </div>
+  <div class="scale" id="scale"></div>
+
+  <h2 style="margin-top:40px">大分類（5区分）</h2>
+  <div class="bars" id="majors"></div>
+
+  <h2 style="margin-top:44px">中分類（15系統）</h2>
+  <div class="mids" id="mids"></div>
+
+  <h2 style="margin-top:44px">小分類（59職種）上位10</h2>
+  <div class="roles" id="roles"></div>
+  <details style="margin-top:14px"><summary>59職種すべての適応度を見る</summary><div class="bars" id="allroles" style="margin-top:12px"></div></details>
+
+  <h2 style="margin-top:44px" id="rmTitle">学習ロードマップ</h2>
+  <p class="mute small">宇宙スキル標準のスキルレベルのうち、「自力で業務を行える」水準（レベル3）の目安です。</p>
+  <div style="overflow-x:auto"><table class="rm" id="rm"></table></div>
+  <div id="progs" class="small" style="margin-top:12px"></div>
+
+  <h2 style="margin-top:44px">あなたに合う企業</h2>
+  <p class="mute small" id="compLead"></p>
+  <div class="comps" id="comps"></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="more">もっと見る</button></div>
+
+  <div class="card" id="jobsBox" style="margin-top:44px">
+   <h2 id="jobsTitle">求人を探す</h2>
+   <p class="mute small">上の企業の採用ページから、あなたの職種に近い募集をGeminiに探させるための指示文です。コピーしてGeminiアプリに貼り付けてください。「検索できない」と返ってきたら、続けて「ウェブ検索を使って調べてください」と送ってください。</p>
+   <div class="row" style="margin-top:12px">
+    <button class="btn" id="copyBtn">指示文をコピー</button>
+    <a class="btn ghost sm" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Geminiアプリを開く</a>
+   </div>
+   <details style="margin-top:16px"><summary class="small">上級者向け：自分のGemini APIキーでこの画面に表示する</summary>
+    <p class="mute small">キーはこのブラウザ内にだけ保存され、運営者には送られません。</p>
+    <div class="cols2">
+     <div><label class="f" for="key">Gemini APIキー（<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--sup)">Google AI Studioで発行</a>）</label><input type="password" id="key" placeholder="AIza..." autocomplete="off"></div>
+     <div><label class="f" for="model">モデル</label><input type="text" id="model" value="gemini-3.5-flash"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn sm" id="searchBtn">Geminiで検索</button></div>
+   </details>
+   <div id="jobsOut" style="margin-top:16px"></div>
+  </div>
+
+  <div class="card" style="margin-top:20px;background:var(--accsoft)">
+   <h3>個別に相談したい方へ</h3>
+   <p class="small" style="margin:0">お送りした結果のメールにそのまま返信いただければ、運営者が個別に相談に乗ります。<a href="https://www.linkedin.com/in/ken4ro3" target="_blank" rel="noopener" style="color:var(--sup)">LinkedIn</a>からのご連絡も歓迎です。</p>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band small mute">
+ <div class="wrap">
+  <p class="prof" id="profile"></p>
+  <p><a href="https://www.linkedin.com/in/ken4ro3" target="_blank" rel="noopener" style="color:inherit">佐藤剣士郎のLinkedIn</a></p>
+  <p>マッチ率は全企業に同じルールで計算しています。マッチ率が同じ企業の並び順は原則ランダムです。イベント出展企業など、運営者が選んだ一部の企業を優先して表示する場合があり、その企業には理由を表示しています。運営者は、企業から掲載料や紹介料を受け取っていません。</p>
+  <p>職種体系は内閣府「宇宙スキル標準」（令和8年2月27日）の主要ロール例59職種を、本診断用に5大分類・15系統へ再編したものです。対象企業は、運営者が各社の公開情報をもとに独自に調査・選定しています。事業内容は各社公式サイトをもとに作成しています。適応度は自己申告にもとづく目安で、採否や能力を保証するものではありません。</p>
+  <p><a id="ppLink2" href="#" style="color:inherit">プライバシーポリシー</a></p>
+ </div>
+</footer>
+
+<script>
+{
+/* ===== 設定（運営者が書き換える） ===== */
+const CONFIG={
+  GAS_URL:"https://script.google.com/macros/s/AKfycbwlAxWhCXe639OBAqMhHwnoDUd0wQqPc3xE_3vXrVwRCQIIJI7e73DxrVnT4n0d0QFx/exec",                 // Apps ScriptのWebアプリURL（https://script.google.com/macros/s/…/exec）
+  PRIVACY_URL:"privacy.html",
+  TOP_N:10
+};
+const PROFILE=`運営：宇宙職業診断／佐藤剣士郎（HRX Engineer）
+宇宙スタートアップで人事を担当し、採用と人事の仕組みづくりに取り組んでいます。人事×AI実装の実践者「HRX Engineer」として、ニュースレター「HRX：人事×AI実装記」を発信中です（LinkedIn／note／Medium／X @ken4ro3）。
+本診断は、宇宙業界に挑戦する仲間を増やすために運営しています。宇宙業界はまだ黎明期にあり、企業同士が協力し合いながら産業をつくっています。ここで生まれたひとつのつながりが、あなたのこれからのキャリアにつながれば幸いです。`;
+
+/* ===== スキル軸と設問 ===== */
+const DIMS={strat:"事業企画・戦略",pm:"プロジェクト管理",sales:"営業・顧客折衝",comms:"広報・発信",mech:"機械・構造・熱",elec:"電気・電子・通信",sw:"ソフトウェア",data:"データ分析・AI",it:"ITインフラ・セキュリティ",mfg:"製造・品質・試験",ops:"運用・監視",safety:"安全・危険物管理",sci:"数理・物理・制御",build:"建築・設備",legal:"法務・知財",fin:"財務・経理・IR",hr:"人事・総務",proc:"調達・サプライチェーン"};
+const QS=[
+["事業計画書や新規事業の企画を作り、意思決定にかけた","ビジネスコンテストや起業、企画書づくりに取り組んだ","",{strat:1}],
+["市場調査・競合分析をして、経営や顧客への提案材料を作った","市場や業界を調べ、レポートや提案にまとめた","",{strat:.7,data:.3}],
+["複数部署や社外パートナーをまとめ、納期・予算どおりにプロジェクトを進めた","チームのリーダーとして、役割分担や進行管理をした","",{pm:1}],
+["法人顧客への提案・見積・受注・関係構築を担当した","営業・接客・渉外など、人に提案して動いてもらう経験をした","",{sales:1}],
+["プレスリリース、SNS、イベント、ブランド施策などで情報発信した","SNS運用、広報、イベント企画などで情報発信をした","",{comms:1}],
+["CADや計算で、構造・強度・振動・熱などの設計や解析をした","授業や研究でCAD、構造・熱・流体の解析をした","機械設計、CAE、FEMなど",{mech:.75,sci:.25}],
+["装置や機械の試作・組立・評価に関わった","ものづくり（ロボット、ロケット、模型、実験装置など）の製作をした","",{mech:.5,mfg:.5}],
+["電気回路・電源・基板・無線/通信機器の設計や評価をした","電子工作、回路設計、無線・アマチュア無線などに取り組んだ","",{elec:1}],
+["組込み・制御ソフト、業務システム、Webアプリなどを開発した","プログラミングで、アプリ・ツール・組込みソフトを作った","",{sw:1}],
+["Python/SQLなどでデータ分析・可視化・機械学習をした","Python・R・MATLABなどでデータ分析や機械学習をした","",{data:1}],
+["サーバ・ネットワーク・クラウド・情報セキュリティの構築や運用をした","サーバ構築、ネットワーク、CTFなど情報セキュリティに取り組んだ","",{it:1}],
+["工場・現場で製造、検査、工程管理、品質保証をした","工場・製造現場のアルバイトや実習、検査作業を経験した","",{mfg:1}],
+["監視業務や24時間・シフト体制の運用を回した","シフト制の仕事や、決まった手順を正確に回す役割を担った","インフラ運用、管制、プラント運転など",{ops:1}],
+["法令にもとづく安全管理、危険物・高圧ガス等の取り扱い・管理をした","実験での安全管理、危険物・高圧ガスの取り扱いを学んだ（資格含む）","",{safety:1}],
+["数学・物理（力学、制御工学、信号処理、軌道計算など）を仕事で使った","力学・制御工学・信号処理・軌道計算などの数理科目が得意","",{sci:1}],
+["建築・土木・設備の設計や施工管理、重機の扱いをした","建築・土木の設計演習や、設備・施工について学んだ","",{build:1}],
+["契約書審査、許認可対応、知財、社内規程の整備をした","法律・知的財産・規制について学び、調べものをした","",{legal:1}],
+["経理・財務・資金調達・予実管理・投資家対応をした","会計・簿記・ファイナンスを学んだ、団体の会計を担当した","",{fin:1}],
+["採用・労務・総務・人材育成を担当した","新歓・後輩育成・サークル運営など、人と組織に関わる役割を担った","",{hr:1}],
+["調達・購買・サプライヤー管理・納期調整をした","部品や物品の手配、外部とのスケジュール調整を担当した","",{proc:1}],
+["試験手順書やチェックリストをつくり、品質や安全を仕組みで守った","実験手順書やチェックリストを作り、ミスを防ぐ工夫をした","",{mfg:.5,safety:.3,pm:.2}],
+["ユーザー視点でサービスや画面（UI/UX）を設計した","ユーザー視点でアプリや画面、サービスをデザインした","",{sw:.4,strat:.3,comms:.3}]];
+
+const SPACE_IND=0;
+const INDS=[["宇宙業界（ロケット・衛星・宇宙関連部門）",{sci:.1}],["IT・Web・ソフトウェア",{sw:.15,data:.1,it:.1}],["自動車・機械・重工",{mech:.15,mfg:.15}],["電機・電子・半導体",{elec:.15,mfg:.1}],["通信・放送",{elec:.1,it:.1,ops:.1}],["航空・防衛",{mech:.1,sci:.1,safety:.1}],["建設・プラント・不動産",{build:.15,safety:.1,pm:.05}],["エネルギー・化学・素材",{safety:.15,mfg:.1}],["金融・会計・監査",{fin:.2,legal:.05}],["コンサルティング",{strat:.15,pm:.1}],["商社・営業代行",{sales:.15,proc:.1}],["広告・メディア・PR",{comms:.2}],["人材・HR",{hr:.2}],["法律事務所・官公庁",{legal:.2}],["大学・研究機関",{sci:.15,data:.1}],["物流・インフラ運用",{ops:.15,safety:.05}],["その他",{}]];
+const SES=["構造系システムエンジニア","機構系システムエンジニア","熱制御系システムエンジニア","推進系システムエンジニア","制御系システムエンジニア","電気系システムエンジニア","通信系システムエンジニア","データ処理系システムエンジニア","ソフトウェア系システムエンジニア"];
+const JOBS=[
+["ビジネス","経営企画・事業企画",{strat:1,fin:.3},["経営企画担当","事業開発担当","ビジネスアーキテクト"]],
+["ビジネス","新規事業開発",{strat:1,sales:.4},["事業開発担当","ビジネスアーキテクト"]],
+["ビジネス","プロジェクトマネージャー・PMO",{pm:1,strat:.3},["プロジェクトマネジャー"]],
+["ビジネス","法人営業・アカウント営業",{sales:1,strat:.3},["営業担当"]],
+["ビジネス","マーケティング・広報・PR",{comms:1,strat:.3},["広報・マーケティング担当","ブランディング担当"]],
+["ビジネス","IR・資本政策",{fin:.8,comms:.6},["IR担当"]],
+["ビジネス","購買・調達",{proc:1,pm:.3},["調達担当"]],
+["エンジニアリング","機械設計",{mech:1,sci:.4},["構造系設計エンジニア","機構系設計エンジニア","熱制御系設計エンジニア"]],
+["エンジニアリング","構造・熱・流体解析（CAE）",{mech:.8,sci:.7},["構造系設計エンジニア","熱制御系設計エンジニア"]],
+["エンジニアリング","電気・電子回路設計",{elec:1,sci:.3},["電源設計エンジニア","電気／電子系設計エンジニア","組み込みハードウェアエンジニア"]],
+["エンジニアリング","無線・通信システム設計",{elec:1,sci:.5,it:.3},["無線通信設計エンジニア","地上局システムエンジニア","管制システムエンジニア"]],
+["エンジニアリング","制御設計",{sci:1,sw:.5,elec:.3},["姿勢制御系設計エンジニア"]],
+["エンジニアリング","組込みソフトウェア開発",{sw:1,elec:.4},["組み込みソフトウェアエンジニア","組み込みハードウェアエンジニア"]],
+["エンジニアリング","システムエンジニア（要件定義・統合）",{pm:.7,sw:.5,sci:.4},["システムアーキテクト","ソフトウェア系システムエンジニア"]],
+["エンジニアリング","光学・センサ設計",{elec:.7,sci:.8},["電気／電子系設計エンジニア"]],
+["エンジニアリング","評価・試験",{mfg:.8,mech:.3,elec:.3},["試験エンジニア"]],
+["エンジニアリング","研究職（物理・工学）",{sci:1,data:.3},[]],
+["IT・データ","Web・アプリ開発",{sw:1},["アプリケーションエンジニア"]],
+["IT・データ","データ分析・データサイエンス",{data:1,strat:.3},["データサイエンティスト"]],
+["IT・データ","AI・機械学習エンジニア",{data:1,sw:.6},["AI開発エンジニア","衛星画像データ処理・解析エンジニア"]],
+["IT・データ","画像処理・解析",{data:.9,sci:.4,sw:.4},["衛星画像データ処理・解析エンジニア"]],
+["IT・データ","インフラ・社内SE",{it:1,sw:.3},["情報システムエンジニア","地上局システムエンジニア"]],
+["IT・データ","情報セキュリティ",{it:1,sw:.4},["サイバーセキュリティエンジニア（宇宙システム）"]],
+["ものづくり・現場","品質保証・品質管理",{mfg:1,safety:.3},["品質保証エンジニア"]],
+["ものづくり・現場","生産技術・製造オペレーター",{mfg:1,mech:.3},["製造工程管理者","製造技能者"]],
+["ものづくり・現場","生産管理",{mfg:.7,pm:.5,proc:.5},["生産管理"]],
+["ものづくり・現場","設備保全・施設管理",{build:.7,elec:.3,mech:.3,safety:.3},["射場設備エンジニア"]],
+["ものづくり・現場","建築・土木設計／施工管理",{build:1},["建築士","射場設備エンジニア"]],
+["ものづくり・現場","安全管理・保安",{safety:1,legal:.3},["安全管理者"]],
+["ものづくり・現場","運用監視・オペレーター（インフラ・プラント）",{ops:1,safety:.3},["衛星管制オペレーター","地上局管理者","射場オペレーター"]],
+["ものづくり・現場","運用チームの管理・シフト管理",{ops:.8,hr:.4,pm:.4},["管制員管理責任者","射場オペレーションマネジャー"]],
+["コーポレート","法務",{legal:1},["法務担当"]],
+["コーポレート","知的財産",{legal:.8,sci:.3},["知財担当"]],
+["コーポレート","人事（採用・労務・育成）",{hr:1},["人事担当（採用や労務を含む）"]],
+["コーポレート","総務",{hr:.6,legal:.3,safety:.3},["総務担当"]],
+["コーポレート","経理・財務",{fin:1},["財務・経理担当"]],
+["コーポレート","コンサルタント・士業",{strat:.6,legal:.4,fin:.4},["アドバイザリー"]],
+["宇宙特有","宇宙機のシステムズエンジニアリング",{pm:.8,sci:.7},["システムアーキテクト",...SES]],
+["宇宙特有","ミッション企画・検討",{strat:.7,pm:.6,sci:.6},["ミッションマネジャー"]],
+["宇宙特有","推進系の設計・開発",{mech:.8,sci:.8,safety:.3},["推進系システムエンジニア","推進系設計エンジニア"]],
+["宇宙特有","姿勢制御・軌道解析",{sci:1,sw:.4},["制御系システムエンジニア","姿勢制御系設計エンジニア","軌道制御エンジニア"]],
+["宇宙特有","衛星運用・管制",{ops:1,sci:.4},["衛星管制オペレーター","管制員管理責任者","軌道制御エンジニア"]],
+["宇宙特有","射場・打上げ運用",{ops:.8,safety:.8},["射場オペレーションマネジャー","射場オペレーター","飛行安全エンジニア"]],
+["宇宙特有","衛星データ解析・リモートセンシング",{data:1,sci:.4},["衛星画像データ処理・解析エンジニア","データサイエンティスト"]],
+["その他","その他・該当なし",{},[]]];
+const DUR_PRO=[["3年未満",.4],["3〜5年",.7],["5〜10年",.9],["10年以上",1]];
+const DUR_STU=[["6か月未満",.3],["6か月〜1年",.6],["1年以上",1]];
+const ACT_TYPES=["長期インターン","研究・卒業研究","学生プロジェクト・サークル","アルバイト","起業・コンテスト"];
+const GRADES=["学部1年","学部2年","学部3年","学部4年","修士1年","修士2年","博士課程","高専","専門学校","その他"];
+const MAJORS=[["機械・航空宇宙工学",{mech:.3,sci:.2}],["電気電子・通信工学",{elec:.3,sci:.15}],["情報工学・コンピュータ科学",{sw:.3,data:.15}],["物理・数学・天文",{sci:.35,data:.1}],["化学・材料",{mech:.15,mfg:.15,safety:.1}],["建築・土木",{build:.35}],["経済・経営・商学",{strat:.2,fin:.15}],["法学",{legal:.35}],["文学・社会・国際・メディア",{comms:.2,strat:.1}],["心理・教育・人間科学",{hr:.2,comms:.1}],["その他",{}]];
+const PREFS="北海道,青森県,岩手県,宮城県,秋田県,山形県,福島県,茨城県,栃木県,群馬県,埼玉県,千葉県,東京都,神奈川県,新潟県,富山県,石川県,福井県,山梨県,長野県,岐阜県,静岡県,愛知県,三重県,滋賀県,京都府,大阪府,兵庫県,奈良県,和歌山県,鳥取県,島根県,岡山県,広島県,山口県,徳島県,香川県,愛媛県,高知県,福岡県,佐賀県,長崎県,熊本県,大分県,宮崎県,鹿児島県,沖縄県".split(",");
+const INTS=[["biz","事業を広げる","宇宙ビジネスの企画・営業・発信","A"],["make","宇宙機をつくる","ロケットや衛星の設計・開発","B"],["launch","打ち上げを支える","製造・射場・地上設備","C"],["ops","運用し、データを使う","衛星の管制、衛星データ・AI","D"],["corp","組織を支える","法務・財務・人事などのプロ","E"]];
+const MAJ={A:"ビジネス・マネジメント",B:"宇宙機エンジニアリング",C:"製造・射場・地上インフラ",D:"衛星運用・データ・IT",E:"コーポレート・専門職"};
+const MID={A1:["A","事業戦略・企画"],A2:["A","プロジェクト・品質管理"],A3:["A","営業・コミュニケーション"],B1:["B","システム・構造・機構・熱"],B2:["B","推進・姿勢制御"],B3:["B","電気・通信・データ処理・ソフト"],C1:["C","製造・生産"],C2:["C","射場・打上げ運用"],C3:["C","地上設備・インフラ"],D1:["D","衛星運用"],D2:["D","衛星データ・AI"],D3:["D","アプリ・IT・セキュリティ"],E1:["E","法務・知財"],E2:["E","人事・総務"],E3:["E","財務・アドバイザリー"]};
+
+/* ===== 状態とユーティリティ ===== */
+let R=[],SK={},PG=[],CO=[],OP=null;
+const S={mode:"pro",step:0,ans:Array(QS.length).fill(null),ints:new Set(),shown:CONFIG.TOP_N};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=p=>p<30?"30%未満":p+"%";
+const opts=(arr,ph)=>(ph?`<option value="">${ph}</option>`:"")+arr.map((x,i)=>`<option value="${i}">${esc(Array.isArray(x)?x[0]:x)}</option>`).join("");
+const jobOpts=()=>{let h=`<option value="">選択してください</option>`,g="";JOBS.forEach((j,i)=>{if(j[0]!==g){if(g)h+="</optgroup>";g=j[0];h+=`<optgroup label="${esc(g)}">`}h+=`<option value="${i}">${esc(j[1])}</option>`});return h+"</optgroup>"};
+
+/* ===== 軌道図 ===== */
+function drawOrbit(svg,vals){
+  const keys=Object.keys(MAJ),cx=200,cy=200,dark=svg.id==="orbit",lc=dark?"#2a3553":"var(--line)",tc=dark?"#b9c2d6":"var(--mute)";
+  let h=`<defs><radialGradient id="pg${svg.id}" cx="38%" cy="35%"><stop offset="0" stop-color="#9cc0ff"/><stop offset=".55" stop-color="#2f63d6"/><stop offset="1" stop-color="#0d1f4d"/></radialGradient></defs>`;
+  keys.forEach((k,i)=>{const r=58+i*30;h+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${lc}" stroke-width="1.2" stroke-dasharray="${i%2?'2 5':'0'}"/>`;
+    if(vals){const v=vals[k]/100,len=2*Math.PI*r;h+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${i===vals.top?'#ff5b2e':'var(--sup)'}" stroke-width="${i===vals.top?7:4}" stroke-linecap="round" stroke-dasharray="${(len*v).toFixed(1)} ${len}" transform="rotate(-90 ${cx} ${cy})"/>`}});
+  h+=`<circle cx="${cx}" cy="${cy}" r="40" fill="url(#pg${svg.id})"/>`;
+  keys.forEach((k,i)=>{const r=58+i*30,a=(200+i*31)*Math.PI/180,on=vals&&i===vals.top;h+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="${on?9:5}" fill="${on?'#ff5b2e':(dark?'#eef1f7':'var(--ink)')}"/>`});
+  keys.forEach((k,i)=>{const r=58+i*30;h+=`<text x="${cx}" y="${cy-r+4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${tc}" stroke="${dark?'#060a14':'var(--bg)'}" stroke-width="5" paint-order="stroke" font-family="Zen Kaku Gothic New,sans-serif">${k} ${MAJ[k]}${vals?' '+fmt(vals[k]):''}</text>`});
+  svg.innerHTML=h;
+}
+
+/* ===== 入力UI ===== */
+function buildForms(){
+  $("careers").innerHTML=[0,1,2].map(i=>`<fieldset class="entry"><legend>職歴${i+1}${i===0?'<span class="req">必須</span>':'<span class="mute small">（任意）</span>'}</legend>
+   <label class="f" for="c${i}co">企業名</label><input type="text" id="c${i}co" placeholder="${i===0?'例：株式会社〇〇（現職）':'例：前職の企業名'}">
+   <div class="g2"><div><label class="f" for="c${i}ind">業界</label><select id="c${i}ind">${opts(INDS,"選択してください")}</select></div>
+   <div><label class="f" for="c${i}dur">期間</label><select id="c${i}dur">${opts(DUR_PRO,"選択してください")}</select></div></div>
+   <label class="f" for="c${i}job">職種</label><select id="c${i}job">${jobOpts()}</select></fieldset>`).join("");
+  $("grade").innerHTML=opts(GRADES,"選択してください");$("major").innerHTML=opts(MAJORS,"選択してください");
+  $("acts").innerHTML=[0,1,2].map(i=>`<fieldset class="entry"><legend>活動${i+1}<span class="mute small">（任意）</span></legend>
+   <label class="f" for="a${i}co">企業・団体・研究室名</label><input type="text" id="a${i}co" placeholder="例：〇〇大学 学生衛星プロジェクト">
+   <div class="g2"><div><label class="f" for="a${i}type">種類</label><select id="a${i}type">${opts(ACT_TYPES,"選択してください")}</select></div>
+   <div><label class="f" for="a${i}dur">期間</label><select id="a${i}dur">${opts(DUR_STU,"選択してください")}</select></div></div>
+   <label class="f" for="a${i}job">担当した内容に近い職種</label><select id="a${i}job">${jobOpts()}</select>
+   <label class="chk"><input type="checkbox" id="a${i}sp">宇宙関連の活動・企業だった</label></fieldset>`).join("");
+  $("ints").innerHTML=INTS.map(t=>`<button type="button" class="chip" data-i="${t[0]}" aria-pressed="false"><b>${esc(t[1])}</b><span class="small mute">${esc(t[2])}</span></button>`).join("");
+  $("loc").innerHTML=`<option value="">こだわらない</option>`+PREFS.map(p=>`<option>${p}</option>`).join("");
+  $("ppLink").href=CONFIG.PRIVACY_URL;$("ppLink2").href=CONFIG.PRIVACY_URL;$("profile").textContent=PROFILE;
+}
+function renderQs(){const st=S.mode==="stu";
+  $("qs").innerHTML=QS.map((q,i)=>`<div class="q"><div class="t"><span class="num mute">${i+1}.</span> ${esc(st?q[1]:q[0])}${q[2]&&!st?`<small>${esc(q[2])}</small>`:""}</div><div class="seg" role="radiogroup" aria-label="設問${i+1}">${[0,1,2,3,4].map(v=>`<button type="button" data-q="${i}" data-v="${v}" role="radio" aria-checked="${S.ans[i]===v}" class="${S.ans[i]===v?'on':''}">${v}</button>`).join("")}</div></div>`).join("");
+  $("s2lead").textContent=st?"授業・研究・課外活動・アルバイトを含めて答えてください。0＝やったことがない、4＝人に教えられる・成果を出した。":"0＝経験なし、4＝人に教えられる・主担当として成果を出した。";
+  $("lg0").textContent="0 経験なし";$("lg4").textContent=st?"4 人に教えられる":"4 主担当レベル";
+  $("careerLbl").textContent=st?"自己PR・研究概要（任意）":"職務経歴の要約（任意）";
+  $("career").placeholder=st?"例：学生衛星プロジェクトで熱解析を担当。軌道上温度を予測し、熱真空試験にも参加。":"例：自動車部品メーカーで7年、ブレーキ部品の構造設計（CATIA、FEM解析）。量産立ち上げと品質改善を担当。";}
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;S.ans[+b.dataset.q]=+b.dataset.v;
+  b.parentNode.querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)});updProg()});
+$("ints").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.i;S.ints.has(k)?S.ints.delete(k):S.ints.add(k);b.classList.toggle("on",S.ints.has(k));b.setAttribute("aria-pressed",S.ints.has(k))});
+function updProg(){$("prog").textContent=S.step===1?`${S.ans.filter(v=>v!==null).length} / ${QS.length} 回答`:""}
+function show(step){S.step=step;$("err").textContent="";["s1","s2","s3","s4"].forEach((id,i)=>$(id).classList.toggle("hide",i!==step));
+  [...$("steps").children].forEach((s,i)=>s.classList.toggle("on",i<=step));
+  $("next").textContent=step===3?"診断結果をメールで受け取る":"次へ";updProg();toTop()}
+function toTop(){
+  $("hero").classList.add("hide");
+  window.scrollTo({top:$("quiz").getBoundingClientRect().top+window.scrollY,behavior:"auto"});
+  const h=$(["s1","s2","s3","s4"][S.step]).querySelector("h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}
+}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;$("proForm").classList.toggle("hide",S.mode!=="pro");$("stuForm").classList.toggle("hide",S.mode!=="stu");renderQs();$("quiz").classList.remove("hide");show(0)});
+$("back").onclick=()=>{if(S.step===0){$("quiz").classList.add("hide");$("hero").classList.remove("hide");window.scrollTo({top:0,behavior:"auto"})}else show(S.step-1)};
+
+function entries(){
+  if(S.mode==="pro")return[0,1,2].map(i=>({i,co:$(`c${i}co`).value.trim(),ind:$(`c${i}ind`).value,dur:$(`c${i}dur`).value,job:$(`c${i}job`).value}))
+    .filter(e=>e.co||e.ind!==""||e.dur!==""||e.job!=="").map(e=>({...e,space:e.ind!==""&&+e.ind===SPACE_IND,df:e.dur!==""?DUR_PRO[+e.dur][1]:0}));
+  return[0,1,2].map(i=>({i,co:$(`a${i}co`).value.trim(),type:$(`a${i}type`).value,dur:$(`a${i}dur`).value,job:$(`a${i}job`).value,space:$(`a${i}sp`).checked}))
+    .filter(e=>e.co||e.type!==""||e.dur!==""||e.job!=="").map(e=>({...e,df:e.dur!==""?DUR_STU[+e.dur][1]:0}));
+}
+function validate(){
+  if(S.step===0){
+    if(S.mode==="pro"){const es=entries();if(!es.length||es[0].i!==0)return"職歴1を入力してください。";
+      for(const e of es){if(!e.co||e.ind===""||e.dur===""||e.job==="")return`職歴${e.i+1}の企業名・業界・期間・職種をすべて入力してください。`}}
+    else{if($("grade").value===""||$("major").value==="")return"学年と専攻分野を選んでください。";
+      for(const e of entries()){if(e.type===""||e.dur===""||e.job==="")return`活動${e.i+1}の種類・期間・職種を選んでください（使わない場合は空欄に）。`}}
+  }
+  if(S.step===1){const m=S.ans.findIndex(v=>v===null);if(m>=0){$("qs").children[m].scrollIntoView({behavior:"smooth",block:"center"});return`未回答があります（${m+1}問目）。`}}
+  if(S.step===3){
+    if(!$("nm").value.trim())return"氏名を入力してください。";
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("em").value.trim()))return"メールアドレスの形式を確認してください。";
+    if(!$("agree").checked)return"プライバシーポリシーへの同意が必要です。";
+  }
+  return"";
+}
+$("next").onclick=()=>{const er=validate();$("err").textContent=er;if(er)return;if(S.step<3)show(S.step+1);else finish()};
+
+/* ===== 診断 ===== */
+let RES=null;
+function diagnose(){
+  const stu=S.mode==="stu",es=entries();
+  const u={},cnt={};Object.keys(DIMS).forEach(d=>{u[d]=0;cnt[d]=0});
+  QS.forEach((q,i)=>{for(const[d,w]of Object.entries(q[3])){u[d]+=w*(S.ans[i]/4);cnt[d]+=w}});
+  Object.keys(u).forEach(d=>u[d]=cnt[d]?u[d]/cnt[d]:0);
+  const exp={},prior={};
+  es.forEach(e=>{const j=JOBS[+e.job];for(const[d,v]of Object.entries(j[2]))exp[d]=Math.max(exp[d]||0,v*e.df);
+    if(!stu)for(const[d,v]of Object.entries(INDS[+e.ind][1]))prior[d]=Math.max(prior[d]||0,v*e.df)});
+  if(stu)for(const[d,v]of Object.entries(MAJORS[+$("major").value][1]))prior[d]=v;
+  Object.keys(u).forEach(d=>u[d]=Math.min(1,Math.max(u[d],(exp[d]||0)*(stu?.8:1))+(prior[d]||0)));
+  const intMaj=new Set([...S.ints].map(k=>INTS.find(t=>t[0]===k)[3]));
+  const roles=R.map(r=>{let sw=0,s=0;for(const[d,x]of Object.entries(r.w)){s+=x*u[d];sw+=x}
+    const fit=s/sw,maj=MID[r.mid][0],interest=intMaj.size?(intMaj.has(maj)?1:0):.5,sc=.9*fit+.1*interest;
+    let tier=1,src=null,df=0;
+    es.forEach(e=>{if(!JOBS[+e.job][3].includes(r.n))return;const t=(!stu&&e.space)?3:(!stu||e.space)?2:0;if(t>tier||(t===tier&&e.df>df)){tier=t;src=e;df=e.df}});
+    let pct;
+    if(tier===3)pct=90+Math.round(9*(.6*df+.4*sc));
+    else if(tier===2)pct=70+Math.round(19*(.5*df+.5*sc));
+    else pct=sc<.25?Math.round(29*sc/.25):Math.min(69,30+Math.round(39*(sc-.25)/.75));
+    if(tier===1&&pct<30)tier=0;
+    return{...r,maj,fit,pct,tier,src}}).sort((a,b)=>b.pct-a.pct);
+  const top2=a=>{const s=a.map(x=>x.pct).sort((x,y)=>y-x);return Math.round((s[0]+(s[1]??s[0]))/2)};
+  const mids=Object.entries(MID).map(([k,[maj,name]])=>({k,maj,name,pct:top2(roles.filter(r=>r.mid===k)),best:roles.find(r=>r.mid===k)})).sort((a,b)=>b.pct-a.pct);
+  const majs=Object.keys(MAJ).map(k=>({k,name:MAJ[k],pct:top2(mids.filter(m=>m.maj===k))}));
+  const strengths=Object.entries(u).sort((a,b)=>b[1]-a[1]).slice(0,4).filter(x=>x[1]>.3).map(x=>DIMS[x[0]]);
+  RES={roles,mids,majs,u,strengths,es,stu,sel:roles[0]};
+  RES.companies=matchCompanies(mids.slice(0,3));
+}
+
+/* ===== 企業照合（設計書8.8） ===== */
+function priorityWeight(c){
+  if(!c.pf)return 1;const today=new Date().toISOString().slice(0,10);
+  if(c.ps&&today<c.ps)return 1;if(c.pe&&today>c.pe)return 1;return c.pw>0?c.pw:1;
+}
+const OPEN_FACTOR={hit:1.5,other:.7};   // 観測で上位系統の募集を確認：1.5倍／読めたが他の職種だけ：0.7倍／読めない・未観測：1.0倍
+function matchCompanies(top3){
+  const size=$("size").value,loc=$("loc").value;
+  const max=3*top3.reduce((t,m)=>t+m.pct/100,0)+(size?1:0)+(loc?.1:0);
+  const out=[];
+  for(const c of CO){
+    let score=0,hits=[];const o=OP&&OP.items&&OP.items[c.id];
+    const none=o&&o.st==="募集なし",readable=o&&((o.st==="募集を確認"&&o.tags.length)||none);
+    for(const m of top3){const w=m.pct/100,isE=m.k[0]==="E";
+      const f=readable?(!none&&o.tags.includes(m.k)?OPEN_FACTOR.hit:OPEN_FACTOR.other):1;
+      if(c.m.includes(m.k)){score+=3*w*f;hits.push(`${MID[m.k][1]}（主力）`)}
+      else if(c.a.includes(m.k)||isE){score+=1*w*f;hits.push(`${MID[m.k][1]}（あり）`)}}
+    if(!hits.length)continue;
+    const reasons=[...hits];
+    const big=/大手|中堅/.test(c.t),st=/スタートアップ/.test(c.t);
+    if((size==="startup"&&st)||(size==="large"&&big)){score+=1;reasons.push("希望の企業規模")}
+    if(loc&&c.loc.includes(loc)){score+=.1;reasons.push(`勤務地（${loc}）`)}
+    const pw=priorityWeight(c);
+    out.push({c,score:Math.round(score*1000)/1000,pct:max>0?Math.min(100,Math.round(score/max*100)):0,reasons,pw,key:Math.pow(Math.random(),1/pw)});
+  }
+  return out.sort((a,b)=>b.score-a.score||b.key-a.key);
+}
+
+/* ===== ロードマップ ===== */
+function roadmap(role,n){
+  return role.sk.slice(0,n).map(s=>{const k=SK[s]||{};return{skill:s,lv3:(k.lv||[])[2]||"",cert:k.certs||"",acad:k.acad||""}});
+}
+function programsFor(roles){
+  const want=new Set(roles.flatMap(r=>r.sk));
+  return PG.map(p=>({p,n:p.skills.filter(s=>want.has(s)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,4).map(x=>x.p);
+}
+
+/* ===== 結果表示 ===== */
+const TIERS={3:["t3","宇宙業界 × 同職種の経験"],2:["t2","同職種の経験"],1:["t1","スキル・志向から推定"],0:["t1","当てはまる経験が少ない"]};
+const tierLabel=r=>r.tier===2&&RES.stu?"宇宙関連活動 × 同職種":TIERS[r.tier][1];
+const tierTag=r=>`<span class="tier ${TIERS[r.tier][0]}">${esc(tierLabel(r))}${r.src?`：${esc(r.src.co||JOBS[+r.src.job][1])}`:""}</span>`;
+const bar=(label,pct,top)=>`<div class="bar${top?" top":""}"><span>${label}</span><span class="tr"><i style="width:0" data-w="${Math.max(pct,2)}"></i></span><span class="v num">${fmt(pct)}</span></div>`;
+function cheerText(t){
+  let s="";
+  if(RES.stu)s="学生の方は、専攻や活動からポテンシャルを評価しています（最高89%）。";
+  else if(t.tier<=1)s="この職種の実務経験があれば、70%以上に届きます。";
+  return s+"挑戦の門戸はいつでも開いていて、何度でも挑戦できます。";
+}
+function renderResult(){
+  const{roles,mids,majs,stu}=RES,t=roles[0];
+  $("quiz").classList.add("hide");$("hero").classList.add("hide");$("result").classList.remove("hide");
+  $("topRole").textContent=t.n;$("topPct").textContent=fmt(t.pct);$("topTier").innerHTML=tierTag(t);
+  $("topPath").textContent=`${t.maj} ${MAJ[t.maj]} ＞ ${MID[t.mid][1]}`;$("topDesc").textContent=t.desc;$("cheer").textContent=cheerText(t);
+  $("scale").innerHTML=(stu?[["s3","90%以上","宇宙業界での同職種の実務（社会人向け）"],["s2","70〜89%","宇宙関連の活動で同じ役割を経験"],["","30〜69%","専攻・スキル・志向からの推定"],["","30%未満","当てはまる要素が少ない"]]
+    :[["s3","90%以上","宇宙業界 × 同職種の実務経験"],["s2","70〜89%","他業界 × 同職種の実務経験"],["","30〜69%","スキル・志向からの推定"],["","30%未満","当てはまる要素が少ない"]]).map(x=>`<div class="${x[0]}"><b class="num">${x[1]}</b>${x[2]}</div>`).join("");
+  const mx=Math.max(...majs.map(m=>m.pct)),v={};majs.forEach((m,i)=>{v[m.k]=m.pct;if(m.pct===mx&&v.top===undefined)v.top=i});drawOrbit($("orbit2"),v);
+  $("majors").innerHTML=[...majs].sort((a,b)=>b.pct-a.pct).map((m,i)=>bar(`${m.k} ${esc(m.name)}`,m.pct,i===0)).join("");
+  $("mids").innerHTML=mids.map((m,i)=>`<div class="mid"><div class="cat">${m.maj} ${esc(MAJ[m.maj])}</div><div class="h"><span>${esc(m.name)}</span><span class="num" style="color:${i<3?'var(--acc)':'inherit'}">${fmt(m.pct)}</span></div><div class="small mute">最も近い職種：${esc(m.best.n)}</div></div>`).join("");
+  $("roles").innerHTML=roles.slice(0,10).map((r,i)=>`<div class="role"><div class="rk num">${i+1}</div><div><h3>${esc(r.n)}</h3><div class="small mute">${r.maj} ${esc(MAJ[r.maj])} ＞ ${esc(MID[r.mid][1])}</div>${tierTag(r)}<p class="small" style="margin:6px 0">${esc(r.desc)}</p>${r.sk.slice(0,6).map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div><div class="pct num">${fmt(r.pct)}</div></div>`).join("");
+  $("allroles").innerHTML=roles.map((r,i)=>bar(esc(r.n),r.pct,i<3)).join("");
+  $("rmTitle").textContent=`学習ロードマップ：${t.n}`;
+  $("rm").innerHTML=`<thead><tr><th>スキル</th><th>自力で業務を行える目安（レベル3）</th><th>関連資格・学問</th></tr></thead><tbody>${roadmap(t,8).map(x=>`<tr><td><b>${esc(x.skill)}</b></td><td>${esc(x.lv3)}</td><td class="small">${esc([x.cert,x.acad].filter(Boolean).join("／")||"—")}</td></tr>`).join("")}</tbody>`;
+  const pg=programsFor(roles.slice(0,3));
+  $("progs").innerHTML=pg.length?`<b>スキルを身につける参考プログラム</b><ul style="margin:6px 0 0;padding-left:1.2em">${pg.map(p=>`<li>${safeUrl(p.url)?`<a href="${safeUrl(p.url)}" target="_blank" rel="noopener" style="color:var(--sup)">${esc(p.name)}</a>`:esc(p.name)}：${esc(p.sum)}</li>`).join("")}</ul>`:"";
+  S.shown=initialCount(RES.companies);renderCompanies();
+  $("jobsBox").classList.toggle("hide",stu);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".tr i").forEach(i=>i.style.width=i.dataset.w+"%")));
+  window.scrollTo({top:0,behavior:"auto"});
+}
+function openLabel(c){
+  const o=OP&&OP.items&&OP.items[c.id];if(!o||o.st!=="募集を確認")return"";
+  const ym=o.d.slice(0,7).replace("-","年")+"月";
+  const mine=RES.companies&&RES.mids.slice(0,3).map(m=>m.k).filter(k=>o.tags.includes(k));
+  const who=o.src==="manual"?"運営者が":"";
+  return mine&&mine.length?`${who}採用ページで「${mine.map(k=>MID[k][1]).join("」「")}」に近い募集を確認（${ym}時点）`:`${who}採用ページで他の職種の募集を確認（${ym}時点）`;
+}
+function compCard(x){
+  const c=x.c,link=RES.stu?(c.url||c.rec):(c.rec||c.url),lbl=RES.stu?"公式サイト":(c.rec?"採用ページ":"公式サイト");
+  return`<div class="comp"><div class="top"><span class="nm">${esc(c.n)}</span><span class="sc num">マッチ率 ${fmt(x.pct)}</span></div>
+   <div class="small mute">${esc(c.t)}・${esc(c.loc||"勤務地不明")}</div>${x.pw>1&&c.pr?`<div style="margin-top:6px"><span class="pri">優先表示：${esc(c.pr)}</span></div>`:""}
+   <p class="small" style="margin:8px 0 4px">${esc(c.d)}</p><div class="why">一致：${esc(x.reasons.join("、"))}</div>${!RES.stu&&openLabel(c)?`<div class="why" style="color:var(--sup)">${esc(openLabel(c))}</div>`:""}
+   ${safeUrl(link)?`<a class="small" href="${safeUrl(link)}" target="_blank" rel="noopener" style="color:var(--sup);font-weight:700">${lbl}を見る</a>`:""}</div>`;
+}
+function initialCount(L){
+  let n=Math.min(CONFIG.TOP_N,L.length);
+  for(let i=0;i+2<L.length&&i<n;i++){if(L[i].pct<30&&L[i+1].pct<30&&L[i+2].pct<30){n=Math.max(i,Math.min(3,L.length));break}}
+  return n;
+}
+function renderCompanies(){
+  const L=RES.companies;
+  $("compLead").textContent=L.length?`診断結果の上位3系統と企業の職種タグを照合し、マッチ率の高い順に表示しています（該当${L.length}社）。マッチ率には、月1回の採用ページの観測で確認した募集状況も反映しています（募集が読み取れなかった企業は不利になりません）。マッチ率30%未満の企業は「もっと見る」で表示します。表示している企業が、現在その職種を募集しているとは限りません。募集状況は月1回、採用ページを自動で確認した結果で、誤りを含むことがあります。${RES.stu?"学生の方には求人ではなく、企業の事業内容と公式サイトを紹介しています。":""}`:"一致する企業が見つかりませんでした。";
+  $("comps").innerHTML=L.slice(0,S.shown).map(compCard).join("");
+  $("more").classList.toggle("hide",S.shown>=L.length);
+}
+$("more").onclick=()=>{S.shown+=CONFIG.TOP_N;renderCompanies()};
+$("jumpComp").onclick=()=>$("comps").scrollIntoView({behavior:"smooth",block:"start"});
+$("retry").onclick=()=>{$("result").classList.add("hide");$("hero").classList.remove("hide");$("quiz").classList.add("hide");window.scrollTo({top:0,behavior:"auto"})};
+
+/* ===== 送信（Apps Script） ===== */
+if(!CONFIG.GAS_URL)$("demo").classList.remove("hide");
+/* ===== 年齢と任意の同意 ===== */
+const CONSENT_VER="CF-2026-12-02",PP_VER="PP-2026-12-02";
+function payload(){
+  const r=RES,stu=r.stu;
+  const top3=r.roles.slice(0,3);
+  return{
+    website:$("website").value,name:$("nm").value.trim(),email:$("em").value.trim(),consent:$("agree").checked,optInfo:false,optThird:false,consentVer:CONSENT_VER,ppVer:PP_VER,mode:S.mode,
+    careers:r.es.map(e=>stu?{co:e.co,type:ACT_TYPES[+e.type],job:JOBS[+e.job][1],dur:DUR_STU[+e.dur][0],space:e.space}:{co:e.co,ind:INDS[+e.ind][0],job:JOBS[+e.job][1],dur:DUR_PRO[+e.dur][0]}),
+    student:stu?{grade:GRADES[+$("grade").value],major:MAJORS[+$("major").value][0],theme:$("theme").value.trim()}:null,
+    answers:S.ans,interests:[...S.ints],loc:$("loc").value,size:$("size").value,careerText:$("career").value.trim(),
+    result:{
+      top:{name:top3[0].n,pct:top3[0].pct,tier:tierLabel(top3[0]),path:`${MAJ[top3[0].maj]} ＞ ${MID[top3[0].mid][1]}`},
+      cheer:cheerText(top3[0]),
+      majors:[...r.majs].sort((a,b)=>b.pct-a.pct).map(m=>({name:`${m.k} ${m.name}`,pct:m.pct})),
+      mids:r.mids.slice(0,5).map(m=>({name:m.name,pct:m.pct})),
+      roles:r.roles.slice(0,10).map(x=>({name:x.n,pct:x.pct,tier:tierLabel(x)})),
+      top3:top3.map(x=>({name:x.n,pct:x.pct,role:x.role,roadmap:roadmap(x,6)})),
+      gap:Object.entries(top3[0].w).sort((a,b)=>b[1]-a[1]).map(([d])=>({d:DIMS[d],v:r.u[d]})).filter(x=>x.v<.5).slice(0,3).map(x=>x.d),
+      programs:programsFor(top3).map(p=>({name:p.name,sum:p.sum,url:p.url})),
+      companies:r.companies.slice(0,initialCount(r.companies)).map(x=>({name:x.c.n,pct:x.pct,open:stu?"":openLabel(x.c),type:x.c.t,desc:x.c.d,url:stu?(x.c.url||x.c.rec):(x.c.rec||x.c.url),reasons:x.reasons,priority:x.pw>1?x.c.pr:""}))
+    }
+  };
+}
+async function finish(){
+  diagnose();renderResult();
+  const box=$("sent");
+  if(!CONFIG.GAS_URL){box.innerHTML=`<div class="warn">デモ版のため、メール送信は行わず、結果はこの画面でのみ表示しています。入力内容は保存していません。</div>`;return}
+  box.innerHTML=`<div class="ok"><span class="spin"></span>結果のPDFをメールで送信しています…</div>`;
+  try{
+    await fetch(CONFIG.GAS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload())});
+    box.innerHTML=`<div class="ok">${esc($("em").value.trim())} 宛てに、結果のPDFを送信しました。数分たっても届かない場合は、迷惑メールフォルダを確認してください。</div>`;
+  }catch(e){box.innerHTML=`<div class="warn">メールの送信に失敗しました。結果はこの画面でご確認ください。</div>`}
+}
+
+/* ===== Gemini（求人を探す） ===== */
+function buildPrompt(api){
+  const r=RES.sel,list=RES.companies.slice(0,S.shown).map((x,i)=>`${i+1}. ${x.c.n}（${x.c.rec?"採用ページ："+x.c.rec:x.c.url?"公式サイト："+x.c.url+"。採用ページはここから探す":"URL不明"}）`).join("\n");
+  const hist=RES.es.map((e,i)=>`  ${i+1}. ${e.co}／${INDS[+e.ind][0]}／${JOBS[+e.job][1]}／${DUR_PRO[+e.dur][0]}`).join("\n");
+  const out=api?`最初に次のJSONだけを \`\`\`json コードブロックで出力し、その後に2〜3文の総評を書く。
+[{"company":"会社名","title":"求人タイトル（募集を確認できない場合は空欄）","location":"勤務地","fit":"経歴とのマッチ理由（60字以内）","gap":"入社前に補うとよい知識（40字以内）","url":"https://..."}]`
+:`次の表で答えてください。列：会社名／求人タイトル／勤務地／経歴とのマッチ理由／入社前に補うとよい知識／URL
+表のあとに、2〜3文の総評と、応募に向けて最初にやるとよいことを1つ書いてください。`;
+  return `宇宙業界への転職を考えています。下の企業の採用ページをウェブで調べて、私の経歴に合いそうな、いま募集中の中途採用の求人を教えてください。
+
+# 調べる企業（この企業だけ）
+${list}
+
+# 探している職種（内閣府「宇宙スキル標準」の職種）
+- 職種：${r.n}（${MAJ[r.maj]} ＞ ${MID[r.mid][1]}）
+- 役割：${r.desc}
+- 近い職種：${RESroles(1,4)}
+
+# 私の経歴（宇宙業界の外から転職を検討）
+- 職歴（新しい順）：
+${hist}
+- 強み：${RES.strengths.join("、")||"未判定"}
+- 経歴要約：${$("career").value.trim()||"未記入"}
+- 希望勤務地：${$("loc").value||"こだわらない"}
+
+# 探し方
+1. 各社の採用ページ（または公式の求人掲載ページ：HERP、HRMOS、Wantedly、LinkedIn など）を開いて確認する。
+2. 上の職種か近い職種で、業界未経験でも応募できそうな求人を優先する。
+3. 実際にページで確認できた求人だけを載せ、URLを付ける。求人を推測で作らない。
+4. 求人が見つからなかった企業も省かずに載せ、求人タイトルを「募集を確認できず」とし、採用ページのURLと、狙うとよい職種を書く。
+5. 最大10社。
+
+# 答え方
+${out}`;
+}
+const RESroles=(a,b)=>RES.roles.slice(a,b).map(x=>x.n).join("、");
+$("copyBtn").onclick=async()=>{if(!RES)return;try{await navigator.clipboard.writeText(buildPrompt());$("copyBtn").textContent="コピーしました"}catch(e){$("jobsOut").innerHTML=`<p class="small">コピーできませんでした。下のテキストを選択してコピーしてください。</p><pre>${esc(buildPrompt())}</pre>`}setTimeout(()=>$("copyBtn").textContent="指示文をコピー",2000)};
+$("key").value=store.get("scd-key")||"";$("model").value=store.get("scd-model")||$("model").value;
+$("searchBtn").onclick=async()=>{
+  const key=$("key").value.trim(),model=$("model").value.trim()||"gemini-3.5-flash",out=$("jobsOut");
+  if(!key){out.innerHTML=`<div class="warn">APIキーを入力してください。</div>`;return}
+  store.set("scd-key",key);store.set("scd-model",model);
+  $("searchBtn").disabled=true;out.innerHTML=`<p><span class="spin"></span>Geminiが求人を検索しています（20〜60秒）</p>`;
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{role:"user",parts:[{text:buildPrompt(true)}]}],tools:[{google_search:{}}]})});
+    const j=await res.json();if(!res.ok)throw new Error(j.error?.message||("HTTP "+res.status));
+    renderJobs(j);
+  }catch(e){out.innerHTML=`<div class="warn">${e instanceof TypeError?"Gemini APIに接続できませんでした。指示文をコピーしてGeminiアプリをご利用ください。":"Geminiからエラーが返りました："+esc(e.message)}</div>`}
+  finally{$("searchBtn").disabled=false}
+};
+function renderJobs(j){
+  const c=j.candidates?.[0],text=(c?.content?.parts||[]).map(p=>p.text||"").join(""),gm=c?.groundingMetadata||{};
+  let jobs=[];const m=text.match(/```json\s*([\s\S]*?)```/)||text.match(/(\[\s*\{[\s\S]*\}\s*\])/);
+  if(m){try{jobs=JSON.parse(m[1])}catch(e){}}
+  const rest=text.replace(/```json[\s\S]*?```/,"").trim();
+  let h=jobs.length?`<div class="jobs">${jobs.map(x=>`<div class="job"><div class="co">${esc(x.company)}</div><div style="font-weight:700">${esc(x.title||"募集を確認できず")}</div><div class="small mute">${esc(x.location)}</div><p class="small" style="margin:8px 0 4px"><b>マッチ：</b>${esc(x.fit)}</p><p class="small" style="margin:0 0 8px"><b>補うとよい：</b>${esc(x.gap)}</p>${safeUrl(x.url)?`<a href="${safeUrl(x.url)}" target="_blank" rel="noopener" class="small">${x.title?"募集を見る":"採用ページを見る"}</a>`:""}</div>`).join("")}</div>`:`<pre>${esc(text||"結果が空でした。")}</pre>`;
+  if(jobs.length&&rest)h+=`<p class="small" style="margin-top:14px">${esc(rest)}</p>`;
+  const ch=(gm.groundingChunks||[]).filter(g=>g.web);
+  if(ch.length)h+=`<details style="margin-top:12px"><summary class="small">検索ソース（${ch.length}件）</summary><div class="srcs">${ch.map(g=>`<a href="${safeUrl(g.web.uri)}" target="_blank" rel="noopener">${esc(g.web.title||g.web.uri)}</a>`).join("")}</div></details>`;
+  $("jobsOut").innerHTML=h;
+  const sep=gm.searchEntryPoint?.renderedContent;if(sep){const d=document.createElement("div");d.style.marginTop="10px";d.attachShadow({mode:"open"}).innerHTML=sep;$("jobsOut").appendChild(d)}
+}
+
+/* ===== 起動 ===== */
+buildForms();drawOrbit($("orbit"));
+Promise.all([fetch("skillstd.json").then(r=>r.json()),fetch("companies.json").then(r=>r.json())]).then(([s,c])=>{
+  R=s.roles;SK=s.skills;PG=s.progs;CO=c;
+  $("compCount").textContent=CO.length;$("loadMsg").textContent="";
+  document.querySelectorAll("[data-mode]").forEach(b=>b.disabled=false);
+  if(CONFIG.GAS_URL)fetch(CONFIG.GAS_URL+"?type=openings").then(r=>r.json()).then(j=>{OP=j;if(RES&&!$("result").classList.contains("hide")){RES.companies=matchCompanies(RES.mids.slice(0,3));renderCompanies()}}).catch(()=>{});
+}).catch(()=>{$("loadMsg").textContent="データを読み込めませんでした。時間をおいて再読み込みしてください。"});
+}
+</script>
+</body>
+</html>
