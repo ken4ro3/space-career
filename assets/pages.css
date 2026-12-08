@@ -1,0 +1,13 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0f1c);--ink:light-dark(#0e1424,#eef1f7);--mute:light-dark(#5a6378,#9aa4ba);--line:light-dark(#dfe3ec,#232c42);--panel:light-dark(#f2f5fa,#111a2e);--acc:#ff5b2e;--sup:light-dark(#2f63d6,#7ea6ff)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New",system-ui,sans-serif}
+header.top{background:#0a0f1c;color:#eef1f7;padding:14px max(5vw,16px)}header.top a{color:#eef1f7;text-decoration:none;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:28px max(5vw,16px) 56px}
+.crumb{font-size:13px;color:var(--mute)}.crumb a{color:var(--mute)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:8px 0 6px}h2{font-size:22px;margin:36px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--acc)}h3{font-size:17px;margin:20px 0 6px}
+.tag{display:inline-block;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:0 6px 6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}th{white-space:nowrap;color:var(--mute);font-weight:700}
+.cta{margin:36px 0;padding:22px;border-radius:14px;background:var(--panel)}.btn{display:inline-block;background:var(--acc);color:#fff;font-weight:700;padding:12px 26px;border-radius:999px;text-decoration:none;margin-top:6px}
+ul.links{padding-left:1.2em}a{color:var(--sup)}.mute{color:var(--mute)}.small{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);display:block}.card b{display:block}.card span{font-size:13px;color:var(--mute)}
+footer{border-top:1px solid var(--line);max-width:860px;margin:0 auto;padding:20px max(5vw,16px) 40px;font-size:13px;color:var(--mute)}footer a{color:var(--mute)}
+@media(max-width:600px){table.sk thead{display:none}table.sk td{display:block;border:0;padding:2px 0}table.sk tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}}
